@@ -1,6 +1,6 @@
 import {useState, useEffect} from "react";
 import {loadActiveId, loadConversations, saveConversation, createConversation} from "../lib/conversations.ts";
-import type {Conversation, Message} from "../../../shared/types.ts";
+import type {Conversation, Message, AttachedDocument} from "../../../shared/types.ts";
 import{DEFAULT_TITLE, makeTitle} from "../lib/conversations.ts";
 
 
@@ -44,6 +44,11 @@ export function useConversations() {
         setConversations((all) =>
             all.map((c) => c.id === id ? {...c, title: trimmed} : c));
     }
+    function setAttachment(attachment: AttachedDocument | null){
+        setConversations((all) =>
+            all.map((c) => c.id === activeId ? {...c, attachment: attachment ?? undefined} : c)
+        );
+    }
 
     function handleNewChat(){
         if(messages.length <= 1) return;
@@ -66,5 +71,7 @@ export function useConversations() {
     }
 
     return {conversations, activeId, messages, selectConversation: setActiveId, addUserMessage,
-    updateLastMessage, handleNewChat, removeConversation, renameConversation};
+        updateLastMessage, handleNewChat, removeConversation, renameConversation,
+        attachment: activeConversation?.attachment ?? null, setAttachment,
+    };
 }

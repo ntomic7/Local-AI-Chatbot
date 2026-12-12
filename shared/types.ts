@@ -13,6 +13,7 @@ export type Conversation = {
     id: string,
     title: string,
     messages: Message[],
+    attachment?: AttachedDocument;
 };
 
 export type AttachedDocument = {

@@ -7,17 +7,17 @@ import FileUpload from "./components/FileUpload";
 import {streamChat} from "./lib/api.ts";
 import {useConversations} from "./hooks/useConversations.ts";
 import {useModels} from "./hooks/useModels.ts";
-import type { Message, AttachedDocument} from '../../shared/types'
+import type { Message} from '../../shared/types'
 
 function App() {
     const {conversations, activeId, messages, selectConversation, addUserMessage,
-        updateLastMessage, handleNewChat, removeConversation, renameConversation} = useConversations();
+        updateLastMessage, handleNewChat, removeConversation, renameConversation,
+        attachment: attachedDoc, setAttachment: setAttachedDoc,} = useConversations();
     const {models, selectedModel, setSelectedModel} = useModels();
 
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-    const [attachedDoc, setAttachedDoc] = useState<AttachedDocument | null>(null);
     const abortRef = useRef<AbortController | null>(null);
 
     function handleSelect(id: string){
@@ -80,7 +80,7 @@ function App() {
                                     onRename={renameConversation}/>
                 )}
                 <div className="chat-column">
-                    <FileUpload attachedDoc={attachedDoc} onChange={setAttachedDoc}/>
+                    <FileUpload key={activeId} attachedDoc={attachedDoc} onChange={setAttachedDoc}/>
                     <Chat messages={messages} input={input} onInputChange={setInput}
                           onSend={handleSend} onStop={handleStop} isLoading={isLoading}/>
                 </div>

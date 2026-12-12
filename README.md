@@ -25,7 +25,7 @@ Language models run locally through Ollama, so there are no API keys and no clou
 
 ## Chat with a document
 
-Attach a `.txt` file and ask questions about it.
+Attach a `.txt` or `.pdf` file and ask questions about it.
 
 Pull the embedding model first:
 
@@ -38,10 +38,12 @@ split into overlapping chunks, and only the chunks closest to your question
 are sent (RAG).
 
 **Limitations:**
-- Only `.txt` files, up to 100,000 characters
+- Only `.txt` and `.pdf` files, up to 100,000 characters
+- Scanned PDFs aren't supported, as they contain no text
 - Summarizing a whole long file works poorly, as only 3 chunks are used
 - Embeddings are cached in memory until the server restarts
-- 
+
+
 ## Run it locally
 
 You need [Node.js](https://nodejs.org) (developed with Node 24) and [Ollama](https://ollama.com).
@@ -103,23 +105,47 @@ shared/  Message and provider types
 
 ## Design notes
 
-- **Thin server:** the browser never talks to Ollama directly. The server adds the system prompt, forwards the conversation, and relays the reply, so a secret key or a different model service can be added without touching the browser code.
-- **Providers:** each model service sits behind a small `Provider` interface (`server/src/providers`). A provider is an async generator that yields pieces of reply text, so the chat route doesn't know what format the service uses. Ollama sends JSON lines, and the route only ever sees plain text.
-- **Testable routes:** `createApp` receives its provider and its model list function as arguments, so tests can pass in fakes and call the routes in memory, without a port or a real model.
-- **Streaming:** Ollama's reply is read as a stream, split into lines, and parsed one line at a time. A buffer handles lines and multi-byte characters that arrive cut in half. The browser reads the relayed text with a stream reader and appends each piece to the last message.
-- **Stopping:** the Stop button aborts the browser's request. The server notices the closed connection and aborts its request to Ollama, so the model stops generating instead of finishing a reply nobody will read.
-- **Memory:** the server keeps no state. The browser sends the whole conversation with every request, which is also what lets the model answer follow-up questions.
-- **System prompt:** it is added on the server, and any `system` message sent by the browser is dropped, so only the server decides the rules.
-- **Client structure:** components only draw the interface, hooks hold the state logic (`useConversations`, `useModels`), and the `lib` folder has plain functions for storage and for talking to the server, which keeps them easy to test.
-- **Proxying:** in development Vite forwards `/api` to the server, and in Docker nginx does the same with response buffering turned off, so streaming still works. In both cases the browser talks to a single origin and no CORS setup is needed.
-- **Saved chats:** the conversations are stored as JSON in the browser's localStorage, and reading them is wrapped in a `try`/`catch` so broken or blocked storage falls back to a new chat.
+- **Thin server:** the browser never talks to Ollama directly. The server adds the 
+    system prompt, forwards the conversation, and relays the reply, so a secret key
+    or a different model service can be added without touching the browser code.
+- **Providers:** each model service sits behind a small `Provider` interface
+    (`server/src/providers`). A provider is an async generator that yields pieces 
+    of reply text, so the chat route doesn't know what format the service uses. 
+    Ollama sends JSON lines, and the route only ever sees plain text.
+- **Testable routes:** `createApp` receives its provider and its model list 
+    function as arguments, so tests can pass in fakes and call the routes in memory, 
+    without a port or a real model.
+- **Streaming:** Ollama's reply is read as a stream, split into lines, and parsed 
+    one line at a time. A buffer handles lines and multi-byte characters that 
+    arrive cut in half. The browser reads the relayed text with a stream reader 
+    and appends each piece to the last message.
+- **Stopping:** the Stop button aborts the browser's request. The server notices 
+    the closed connection and aborts its request to Ollama, so the model stops 
+    generating instead of finishing a reply nobody will read.
+- **Memory:** the server keeps no state. The browser sends the whole conversation 
+    with every request, which is also what lets the model answer follow-up questions.
+- **System prompt:** it is added on the server, and any `system` message sent by 
+    the browser is dropped, so only the server decides the rules.
+- **Client structure:** components only draw the interface, hooks hold the state 
+    logic (`useConversations`, `useModels`), and the `lib` folder has plain functions 
+    for storage and for talking to the server, which keeps them easy to test.
+- **Proxying:** in development Vite forwards `/api` to the server, and in Docker 
+    nginx does the same with response buffering turned off, so streaming still works. 
+    In both cases the browser talks to a single origin and no CORS setup is needed.
+- **Saved chats:** the conversations are stored as JSON in the browser's localStorage, 
+    and reading them is wrapped in a `try`/`catch` so broken or blocked storage falls back to a new chat.
 
 ## Known limitations
 
-- **Needs Ollama on your computer:** the models run locally, so the app can't be hosted as a live demo, and the people who try it must install Ollama and download a model first.
-- **Small models:** local models are much less capable than cloud models, and the smallest ones give short and sometimes wrong answers.
-- **Not ready for the internet:** there is no login and no rate limiting, so it is meant for local use.
-- **Chats live in one browser:** the conversations are stored in localStorage, so they don't follow you to another browser or device.
-- **No trimming of long chats:** the whole history is sent each time, so a very long conversation can exceed the model's context window.
+- **Needs Ollama on your computer:** the models run locally, so the app can't be 
+    hosted as a live demo, and the people who try it must install Ollama and download a model first.
+- **Small models:** local models are much less capable than cloud models, and the 
+    smallest ones give short and sometimes wrong answers.
+- **Not ready for the internet:** there is no login and no rate limiting, so it 
+    is meant for local use.
+- **Chats live in one browser:** the conversations are stored in localStorage, 
+    so they don't follow you to another browser or device.
+- **No trimming of long chats:** the whole history is sent each time, so a very 
+    long conversation can exceed the model's context window.
 - **Fixed defaults:** the system prompt and the default model are written in the server code.
 - **No client tests:** only the server is tested so far.

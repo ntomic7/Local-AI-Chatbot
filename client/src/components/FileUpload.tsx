@@ -1,5 +1,6 @@
 import {useState, type ChangeEvent} from "react";
 import {type AttachedDocument} from "../../../shared/types.ts";
+import {readFileText} from "../lib/readFile.ts";
 
 type Props = {
     attachedDoc: AttachedDocument | null;
@@ -15,8 +16,20 @@ export default function FileUpload({attachedDoc, onChange}: Props) {
         const file = input.files?.[0];
         if(!file) return;
 
-        const content= await file.text();
         input.value = "";
+        let content: string;
+
+        try{
+            content = await readFileText(file);
+        }catch(err){
+            console.log(err);
+            setError("Could not read this file");
+            return;
+        }
+
+        if(!content.trim()){
+            setError("No text found. Scanned PDFs aren't supported");
+        }
 
         if(content.length > MAX_CHARS) {
             setError(`File is too long (${content.length} characters, max ${MAX_CHARS})`);
@@ -30,9 +43,9 @@ export default function FileUpload({attachedDoc, onChange}: Props) {
     return (
         <div className="attach-bar">
             <label className="attach-button">
-                📎 Attach .txt
+                📎 Attach
                 <input type="file" className="visually-hidden"
-                       accept=".txt,text/plain" onChange={handleFile} />
+                       accept=".txt,.pdf,text/plain,application/pdf" onChange={handleFile} />
             </label>
 
             {attachedDoc && (
