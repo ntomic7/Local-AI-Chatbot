@@ -5,7 +5,7 @@ type Props = {
     attachedDoc: AttachedDocument | null;
     onChange: (doc: AttachedDocument | null) => void;
 };
-const MAX_CHARS = 12_000;
+const MAX_CHARS = 100_000;
 
 export default function FileUpload({attachedDoc, onChange}: Props) {
     const [error, setError] = useState("");

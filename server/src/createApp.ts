@@ -1,7 +1,8 @@
 import type {Message,Provider, AttachedDocument} from "../../shared/types";
 import {streamText} from "hono/streaming";
+import {embed as ollamaEmbed} from './rag/embed';
+import {findRelevantText, type Embed} from "./rag/retrieve";
 import {Hono} from 'hono';
-import {serve} from "@hono/node-server";
 
 const SYSTEM_PROMPT =   'You are a friendly assistant. ' +
     'Reply in the same language the user writes in.';
@@ -9,9 +10,10 @@ const SYSTEM_PROMPT =   'You are a friendly assistant. ' +
 export type AppDependencies = {
     provider: Provider;
     listModels: () => Promise<string[]>;
+    embed?: Embed;
 };
 
-export function createApp({provider, listModels}: AppDependencies) {
+export function createApp({provider, listModels, embed = ollamaEmbed}: AppDependencies) {
     const app = new Hono();
 
     app.get('/', (c) => {
@@ -20,7 +22,8 @@ export function createApp({provider, listModels}: AppDependencies) {
 
     app.get('/api/models', async (c) => {
         try{
-            const models = await listModels();
+            const models = (await listModels()).filter((name) =>
+                !name.includes('embed'));
             return c.json({models});
         }catch (error){
             console.error(error);
@@ -42,11 +45,19 @@ export function createApp({provider, listModels}: AppDependencies) {
         const doc = body.document as AttachedDocument | undefined;
         let systemPrompt = SYSTEM_PROMPT;
 
-        if(typeof doc?.name === 'string' && typeof doc.content === 'string')
-            systemPrompt += `\n\nThe user attached a file names "${doc.name}.` +
-                `Use it to answer questions about it.\n` +
-                `--- FILE START ---\n${doc.content}\n--- FILE END ---`;
+        if(typeof doc?.name === 'string' && typeof doc.content === 'string') {
+            const question = chatMessages[chatMessages.length - 1]?.content ?? '';
 
+            try{
+                const relevant = await findRelevantText(doc.content, question, embed);
+                systemPrompt += `\n\nThe user attached a file named "${doc.name}.` +
+                    `Use these parts of it to answer.\n` +
+                    `--- FILE START ---\n${relevant}\n--- FILE END ---`;
+            } catch(error){
+                console.error(error);
+                return c.json({error: 'Could not reach the document'}, 502);
+            }
+        }
         const msgsWithSystemPrompt: Message[] = [{role: 'system',
             content: systemPrompt}, ...chatMessages];
 
