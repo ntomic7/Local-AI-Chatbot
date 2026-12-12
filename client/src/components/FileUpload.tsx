@@ -28,15 +28,22 @@ export default function FileUpload({attachedDoc, onChange}: Props) {
     }
 
     return (
-        <div>
-            <input type="file" accept=".txt,text/plain" onChange={handleFile} />
+        <div className="attach-bar">
+            <label className="attach-button">
+                📎 Attach .txt
+                <input type="file" className="visually-hidden"
+                       accept=".txt,text/plain" onChange={handleFile} />
+            </label>
+
             {attachedDoc && (
-                <span>
-                   📄 {attachedDoc.name}
-                   <button type="button" onClick={() => onChange(null)}>✕</button>
-                </span>
+                <span className="file-chip">
+                <span className="file-name">{attachedDoc.name}</span>
+                <button type="button" className="file-remove" aria-label="Remove file"
+                        onClick={() => onChange(null)}>✕</button>
+            </span>
             )}
-            {error && <p role="alert">{error}</p>}
+
+            {error && <p className="attach-error" role="alert">{error}</p>}
         </div>
-    )
+    );
 }

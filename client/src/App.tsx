@@ -79,9 +79,11 @@ function App() {
                                     onSelect={handleSelect} onDelete={handleDelete}
                                     onRename={renameConversation}/>
                 )}
-                <FileUpload attachedDoc={attachedDoc} onChange={setAttachedDoc}/>
-                <Chat messages={messages} input={input} onInputChange={setInput}
-                      onSend={handleSend} onStop={handleStop} isLoading={isLoading}/>
+                <div className="chat-column">
+                    <FileUpload attachedDoc={attachedDoc} onChange={setAttachedDoc}/>
+                    <Chat messages={messages} input={input} onInputChange={setInput}
+                          onSend={handleSend} onStop={handleStop} isLoading={isLoading}/>
+                </div>
             </div>
         </div>
     );

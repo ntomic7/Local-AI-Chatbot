@@ -23,6 +23,25 @@ Language models run locally through Ollama, so there are no API keys and no clou
 - **Tests:** Vitest
 - **Packaging:** Docker Compose (nginx serves the built client)
 
+## Chat with a document
+
+Attach a `.txt` file and ask questions about it.
+
+Pull the embedding model first:
+
+```
+ollama pull nomic-embed-text
+```
+
+**How it works:** short files are sent to the model whole. Longer files are
+split into overlapping chunks, and only the chunks closest to your question
+are sent (RAG).
+
+**Limitations:**
+- Only `.txt` files, up to 100,000 characters
+- Summarizing a whole long file works poorly, as only 3 chunks are used
+- Embeddings are cached in memory until the server restarts
+- 
 ## Run it locally
 
 You need [Node.js](https://nodejs.org) (developed with Node 24) and [Ollama](https://ollama.com).
