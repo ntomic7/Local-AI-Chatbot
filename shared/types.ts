@@ -14,3 +14,8 @@ export type Conversation = {
     title: string,
     messages: Message[],
 };
+
+export type AttachedDocument = {
+    name: string,
+    content: string,
+};

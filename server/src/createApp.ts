@@ -1,4 +1,4 @@
-import type {Message,Provider} from "../../shared/types";
+import type {Message,Provider, AttachedDocument} from "../../shared/types";
 import {streamText} from "hono/streaming";
 import {Hono} from 'hono';
 import {serve} from "@hono/node-server";
@@ -38,7 +38,17 @@ export function createApp({provider, listModels}: AppDependencies) {
 
         const chatMessages = (messages as Message[]).filter(
             (m) => m.role !== 'system');
-        const msgsWithSystemPrompt: Message[] = [{role: 'system', content: SYSTEM_PROMPT}, ...chatMessages];
+
+        const doc = body.document as AttachedDocument | undefined;
+        let systemPrompt = SYSTEM_PROMPT;
+
+        if(typeof doc?.name === 'string' && typeof doc.content === 'string')
+            systemPrompt += `\n\nThe user attached a file names "${doc.name}.` +
+                `Use it to answer questions about it.\n` +
+                `--- FILE START ---\n${doc.content}\n--- FILE END ---`;
+
+        const msgsWithSystemPrompt: Message[] = [{role: 'system',
+            content: systemPrompt}, ...chatMessages];
 
         return streamText(c, async (stream) => {
             const controller = new AbortController();

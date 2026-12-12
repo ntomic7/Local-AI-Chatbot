@@ -8,7 +8,7 @@ export const ollama: Provider = {
         const response = await fetch(`${OLLAMA_URL}/api/chat`, {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({model, messages, stream: true,}),
+            body: JSON.stringify({model, messages, stream: true, options:{num_ctx: 8192}}),
             signal,
         });
         if(!response.ok || !response.body)

@@ -3,10 +3,11 @@ import { useState, useRef } from 'react'
 import {Sidebar} from "./components/Sidebar.tsx";
 import {Toolbar} from "./components/Toolbar";
 import {Chat} from "./components/Chat";
+import FileUpload from "./components/FileUpload";
 import {streamChat} from "./lib/api.ts";
 import {useConversations} from "./hooks/useConversations.ts";
 import {useModels} from "./hooks/useModels.ts";
-import type { Message} from '../../shared/types'
+import type { Message, AttachedDocument} from '../../shared/types'
 
 function App() {
     const {conversations, activeId, messages, selectConversation, addUserMessage,
@@ -16,6 +17,7 @@ function App() {
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const [attachedDoc, setAttachedDoc] = useState<AttachedDocument | null>(null);
     const abortRef = useRef<AbortController | null>(null);
 
     function handleSelect(id: string){
@@ -46,7 +48,8 @@ function App() {
         try {
             await streamChat(history, selectedModel || undefined, controller.signal, (chunk) =>
                 updateLastMessage((last) =>
-                    ({...last, content: last.content + chunk})),);
+                    ({...last, content: last.content + chunk})),
+                    attachedDoc ?? undefined,);
         } catch (error) {
             if(error instanceof DOMException && error.name === 'AbortError'){
                 updateLastMessage((last) =>
@@ -76,6 +79,7 @@ function App() {
                                     onSelect={handleSelect} onDelete={handleDelete}
                                     onRename={renameConversation}/>
                 )}
+                <FileUpload attachedDoc={attachedDoc} onChange={setAttachedDoc}/>
                 <Chat messages={messages} input={input} onInputChange={setInput}
                       onSend={handleSend} onStop={handleStop} isLoading={isLoading}/>
             </div>

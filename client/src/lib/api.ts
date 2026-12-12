@@ -1,4 +1,4 @@
-import type {Message} from "../../../shared/types.ts";
+import type {Message, AttachedDocument} from "../../../shared/types.ts";
 
 export async function fetchModels(): Promise<string[]>{
     const response = await fetch('/api/models');
@@ -9,12 +9,13 @@ export async function fetchModels(): Promise<string[]>{
 }
 
 export async function streamChat(messages: Message[], model: string | undefined,
-        signal: AbortSignal, onChunk: (chunk: string) => void): Promise<void> {
+        signal: AbortSignal, onChunk: (chunk: string) => void,
+        document?: AttachedDocument): Promise<void> {
 
     const response = await fetch('/api/chat', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({messages, model}),
+        body: JSON.stringify({messages, model, document}),
         signal,
     });
 
