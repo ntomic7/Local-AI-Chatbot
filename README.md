@@ -1,9 +1,11 @@
 # Local AI Chat
 
+![CI](https://github.com/ntomic7/Local-AI-Chatbot/actions/workflows/ci.yml/badge.svg)
+
 A ChatGPT-style chat app that runs entirely on your own computer. 
 Language models run locally through Ollama, so there are no API keys and no cloud costs.
 
-![Screenshot of the chat interface](docs/Chatbot.png)
+![Attaching a PDF and asking a question about it](docs/demo.gif)
 
 ## Features
 
