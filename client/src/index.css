@@ -299,3 +299,26 @@ input:focus {
   color: #a12622;
   font-size: 14px;
 }
+
+/* ---------- DROP BOX ---------- */
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  padding: 24px;
+  background-color: rgba(228, 225, 234, 0.9);
+}
+.drop-box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 3px dashed var(--color2);
+  border-radius: 16px;
+  color: var(--color2);
+  font-size: 20px;
+  pointer-events: none;
+}
